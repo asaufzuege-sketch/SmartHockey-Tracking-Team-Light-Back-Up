@@ -67,9 +67,9 @@
   <link rel="apple-touch-icon" href="icons/icon-192.png">
   <link rel="apple-touch-icon" sizes="192x192" href="icons/icon-192.png">
   
-  <link rel="stylesheet" href="style.css?v=3.0.0" />
-  <link rel="stylesheet" href="season_table_styles.css?v=3.0.0" />
-  <link rel="stylesheet" href="season_map_momentum.css?v=3.0.0" />
+  <link rel="stylesheet" href="style.css?v=3.1.0" />
+  <link rel="stylesheet" href="season_table_styles.css?v=3.6.5" />
+  <link rel="stylesheet" href="season_map_momentum.css?v=3.6.5" />
   
   <!-- Force CSS to be parsed before continuing -->
   <script>
@@ -147,6 +147,13 @@
     <!-- HIER: Dynamischer Container für Team-Buttons -->
     <div id="teamSelectionContainer"></div>
     
+    <div class="get-pro-wrapper">
+      <a href="https://play.google.com/store/apps/details?id=io.github.asaufzuege_sketch.twa"
+         class="backup-btn get-pro-btn"
+         target="_blank" rel="noopener noreferrer"
+         aria-label="Get SmartHockey Pro on Google Play">⭐ Get Pro – more features</a>
+    </div>
+    
     <div class="backup-buttons">
       <button id="downloadBackupBtn" class="backup-btn">📥 Download Backup</button>
       <button id="uploadBackupBtn" class="backup-btn">📤 Restore Backup</button>
@@ -215,6 +222,10 @@
         <button id="seasonMapBtn" class="top-btn season-highlight">Season Map</button>
         <button id="lineupBtnFromStats" class="top-btn lineup-btn">Line Up</button>
         <button id="resetBtn" class="top-btn danger-btn reset-btn">Reset</button>
+        <a href="https://play.google.com/store/apps/details?id=io.github.asaufzuege_sketch.twa"
+           class="top-btn get-pro-top-btn"
+           target="_blank" rel="noopener noreferrer"
+           aria-label="Get SmartHockey Pro on Google Play">Get PRO</a>
       </div>
     </div>
 
@@ -610,26 +621,28 @@
   </div>
 
   <!-- Scripts -->
-  <script src="js/core/config.js?v=3.0.0"></script>
-  <script src="js/core/helpers.js?v=3.0.0"></script>
-  <script src="js/utils/indexeddb-backup.js?v=3.0.0"></script>
-  <script src="js/utils/storage.js?v=3.0.0"></script>
-  <script src="js/utils/marker-handler.js?v=3.0.0"></script>
-  <script src="js/modules/csv-handler.js?v=3.0.0"></script>
-  <script src="js/modules/team-selection.js?v=3.0.0"></script>
-  <script src="js/modules/player-selection.js?v=3.0.0"></script>
-  <script src="js/modules/stats-table.js?v=3.0.0"></script>
-  <script src="js/modules/season-table.js?v=3.0.0"></script>
-  <script src="js/modules/goal-map.js?v=3.0.0"></script>
-  <script src="js/modules/season-map.js?v=3.0.0"></script>
-  <script src="js/modules/goal-value.js?v=3.0.0"></script>
-  <script src="js/modules/line-up.js?v=3.0.0"></script>
-  <script src="js/modules/page-info.js?v=3.0.0"></script>
-  <script src="js/modules/theme-toggle.js?v=3.0.0"></script>
-  <script src="js/app.js?v=3.0.0"></script>
-  <script src="season_table_ui_patch.js?v=3.0.0"></script>
-  <script src="season_map_momentum.js?v=3.0.0"></script>
-  <script src="enhancements-wakelock.js?v=3.0.0"></script>
+  <script src="js/core/config.js?v=3.6.5"></script>
+  <script src="js/core/helpers.js?v=3.6.5"></script>
+  <script src="js/utils/indexeddb-backup.js?v=3.6.5"></script>
+  <script src="js/utils/storage.js?v=3.6.5"></script>
+  <script src="js/utils/marker-handler.js?v=3.6.5"></script>
+  <script src="js/modules/csv-handler.js?v=3.6.5"></script>
+  <script src="js/modules/team-selection.js?v=3.6.5"></script>
+  <script src="js/modules/player-selection.js?v=3.6.5"></script>
+  <script src="js/modules/stats-table.js?v=3.6.5"></script>
+  <script src="js/modules/season-table.js?v=3.6.5"></script>
+  <script src="js/modules/goal-map.js?v=3.6.5"></script>
+  <script src="js/modules/season-map.js?v=3.6.5"></script>
+  <script src="js/modules/goal-value.js?v=3.6.5"></script>
+  <script src="js/modules/line-up.js?v=3.6.5"></script>
+  <script src="js/modules/page-info.js?v=3.6.5"></script>
+  <script src="js/modules/theme-toggle.js?v=3.6.5"></script>
+  <script src="js/modules/last-line.js?v=3.6.5"></script>
+  <script src="js/modules/game-archive.js?v=3.6.5"></script>
+  <script src="js/app.js?v=3.6.5"></script>
+  <script src="season_table_ui_patch.js?v=3.6.5"></script>
+  <script src="season_map_momentum.js?v=3.6.5"></script>
+  <script src="enhancements-wakelock.js?v=3.6.5"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   
   <!-- Service Worker Registration -->

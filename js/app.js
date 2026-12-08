@@ -216,7 +216,12 @@ async function initializeApp() {
   const historyPageStateKey = "smhLight_page";
   const historyExitGuardStateKey = "smhLight_exitGuard";
 
+  function getBasePath() {
+    return "/SmartHockey-Tracking-Team-Light";
+  }
+
   function getDefaultHistoryPath(page) {
+    const base = getBasePath();
     const paths = {
       teamSelection: "/teamSelection",
       selection: "/selection",
@@ -227,7 +232,7 @@ async function initializeApp() {
       seasonMap: "/seasonMap",
       lineUp: "/lineUp"
     };
-    return paths[page] || ("/" + page);
+    return base + (paths[page] || ("/" + page));
   }
 
   function createPageState(page) {
@@ -247,6 +252,11 @@ async function initializeApp() {
   App.showPage = function(page) {
     originalShowPage(page);
     if (!suppressHistorySync) {
+      try {
+        AppStorage.setItem("lastActiveTimestamp", String(Date.now()));
+      } catch (e) {
+        console.warn("Failed to update last active timestamp on page change:", e);
+      }
       syncHistoryForPage(page);
     }
   };
@@ -323,7 +333,12 @@ async function initializeApp() {
 
   // 8. Navigation Event Listeners
   document.getElementById("teamSelectionInfoBtn")?.addEventListener("click", () => {
-    App.teamSelection?.showInfo();
+    // Gesamtanleitung (gleich wie Tipp auf den Seitentitel "Team Selection")
+    if (App.pageInfo && typeof App.pageInfo.showPageSpecificInfo === "function") {
+      App.pageInfo.showPageSpecificInfo("team-selection");
+    } else {
+      App.teamSelection?.showInfo();
+    }
   });
   
   document.getElementById("selectPlayersBtn")?.addEventListener("click", () => {
@@ -400,19 +415,23 @@ async function initializeApp() {
   }, true);
   
   // 10. Initiale Seite anzeigen
-  // NEU: benutze getCurrentTeamInfo() statt getCurrentTeam()
+  const RESUME_THRESHOLD_MS = 10 * 60 * 1000; // 10 Minuten
   const teamInfo = App.teamSelection.getCurrentTeamInfo();
-  const currentTeam = teamInfo?.id; // z.B. "team1"
+  const currentTeam = teamInfo?.id;
   const lastPage = App.storage.getCurrentPage();
-  
-  // Wenn kein Team ausgewählt ist, zur Teamauswahl
+  const lastActiveRaw = AppStorage.getItem("lastActiveTimestamp");
+  const lastActive = lastActiveRaw ? parseInt(lastActiveRaw, 10) : NaN;
+  const withinResumeWindow = Number.isFinite(lastActive) && (Date.now() - lastActive) <= RESUME_THRESHOLD_MS;
+
   let initialPage;
   if (!currentTeam) {
     initialPage = "teamSelection";
-  } else if (lastPage === "selection" || !App.data.selectedPlayers.length) {
-    initialPage = "selection";
-  } else {
+  } else if (withinResumeWindow && lastPage && lastPage !== "teamSelection") {
+    // Kurz verlassen → letzte benutzte Seite wiederherstellen
     initialPage = lastPage;
+  } else {
+    // Erstmalig / komplett geschlossen / längere Abwesenheit
+    initialPage = "teamSelection";
   }
   
   suppressHistorySync = true;
@@ -424,6 +443,20 @@ async function initializeApp() {
   App.restoreActiveTimers();
   
   // 12. Daten vor Seitenabschluss speichern
+  const getCurrentVisiblePage = () => {
+    const visibleEntry = Object.entries(App.pages || {}).find(([, pageEl]) => pageEl && getComputedStyle(pageEl).display !== "none");
+    return visibleEntry?.[0] || App.storage.getCurrentPage() || "teamSelection";
+  };
+
+  const persistLastActiveState = () => {
+    try {
+      App.storage.setCurrentPage(getCurrentVisiblePage());
+      AppStorage.setItem("lastActiveTimestamp", String(Date.now()));
+    } catch (e) {
+      console.warn("Failed to persist last active state:", e);
+    }
+  };
+
   const saveAllAppData = () => {
     // Skip while restore is in progress — freshly restored backup data must not be overwritten
     if (sessionStorage.getItem('smarthockey_restored')) {
@@ -454,14 +487,21 @@ async function initializeApp() {
     }
   };
   
-  window.addEventListener("beforeunload", saveAllAppData);
+  window.addEventListener("beforeunload", () => {
+    persistLastActiveState();
+    saveAllAppData();
+  });
   
   // pagehide event is more reliable on iOS/Safari for mobile devices
-  window.addEventListener("pagehide", saveAllAppData);
+  window.addEventListener("pagehide", () => {
+    persistLastActiveState();
+    saveAllAppData();
+  });
   
   // 13. Page Visibility API - Save all data when app goes to background
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
+      persistLastActiveState();
       saveAllAppData();
     } else {
       App.restoreActiveTimers();
@@ -521,6 +561,7 @@ App.restoreActiveTimers = function() {
 };
 
 App.startPlayerTimer = function(playerName) {
+  App.lastLine?.onStart(playerName);
   if (App.data.activeTimers[playerName]) {
     clearInterval(App.data.activeTimers[playerName]);
   }
